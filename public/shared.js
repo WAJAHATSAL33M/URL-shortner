@@ -1,3 +1,4 @@
+export const LIVE_TEST='https://url-shortner-eight-kappa.vercel.app/live-test.html';
 export const LOCAL_KEY='proxylink-preview-v1';
 export const SETTINGS_KEY='proxylink-connection-v1';
 export const EXAMPLE='https://www.google.com/search?q=apkgames&oq=ap&gs_lcrp=EgZjaHJvbWUqBggDEEUYOzIGCAAQRRg8MgYIARBFGDwyBggCEEUYPDIGCAMQRRg7MgYIBBBFGDkyBggFEEUYOzIGCAYQRRg7MgYIBxBFGDwyCggIEAAYsQMYgAQyEAgJEC4YxwEYsQMY0QMYgAQyBwgKEAAYgAQyCggLEAAYsQMYgAQyCggMEAAYsQMYgAQyEAgNEAAYgwEYsQMYgAQYigUyBwgOEAAYgATSAQgyMjA4ajBqNKgCAbACAQ&client=ms-android-transsion&sourceid=chrome-mobile&source=chrome.ob&ie=UTF-8';
@@ -5,7 +6,8 @@ export const $=id=>document.getElementById(id);
 export function validateSearch(raw){
  if(typeof raw!=='string'||raw.length>8192)throw Error('Enter a Google Search URL under 8192 characters.');
  let u;try{u=new URL(raw.trim())}catch{throw Error('Enter a valid HTTPS Google Search URL.')}
- if(u.protocol!=='https:'||!['www.google.com','google.com'].includes(u.hostname)||u.port||u.username||u.password||u.pathname!=='/search'||!u.searchParams.get('q')?.trim())throw Error('Only HTTPS google.com/search links with a search query are supported.');
+ if(u.href===LIVE_TEST)return raw.trim();
+ if(u.protocol!=='https:'||!['www.google.com','google.com'].includes(u.hostname)||u.port||u.username||u.password||u.pathname!=='/search'||!u.searchParams.get('q')?.trim())throw Error('Only Google Search URLs and the controlled live test page are supported.');
  return raw.trim();
 }
 export function getLocal(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]')}catch{return []}}

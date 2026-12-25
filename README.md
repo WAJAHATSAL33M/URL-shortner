@@ -85,3 +85,7 @@ Tests cover original URL preservation, destination/origin restrictions, admin au
 ## Client presentation mode
 
 The Vercel demo defaults to `demoOnly: true` in `public/config.js`. It displays a simulated four-stage connection and an intentionally distinct, clearly labeled sample search page. The preview can accept search text, switch sample categories, and demonstrate result interactions without contacting Google or running a remote browser. Use `/s/demo` for a universal example; newly generated demo codes are local to the browser where they were created. When the VPS is ready, set `demoOnly: false` and follow the live service setup above.
+
+### Actual remote-browser test independent of Google
+
+Use `https://url-shortner-eight-kappa.vercel.app/live-test.html` from the live dashboard. It is an explicitly allowlisted, controlled Vercel page with live JavaScript interactions. The local Puppeteer service renders this real hosted page and forwards interactions; Google's verification protections are not bypassed. The test page is not Google Search and must not be presented as such.

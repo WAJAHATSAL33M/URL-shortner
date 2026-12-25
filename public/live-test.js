@@ -1,0 +1,12 @@
+const items=[['Chromium renderer','Browser','Renders the destination webpage inside a real browser session.'],['Keyboard input','Browser','Receives typed text through the browser viewer.'],['Session routing','Network','Connects a shortened URL to the destination.'],['HTTPS transport','Network','Returns the rendered browser output to the visitor.'],['Responsive viewport','Design','Adapts to different browser sizes.'],['Interaction feedback','Design','Updates the page when you select an item.']];
+const $=id=>document.getElementById(id);
+let count=0,category='All';
+function change(){ $('count').textContent=String(++count); }
+function render(){const q=$('query').value.toLowerCase();$('results').replaceChildren();$('detail').hidden=true;const filtered=items.filter(item=>(category==='All'||item[1]===category)&&item.join(' ').toLowerCase().includes(q));if(!filtered.length){const p=document.createElement('p');p.textContent='No matching items. Try another keyword.';$('results').append(p)}for(const [name,cat,description] of filtered){const row=document.createElement('div');row.className='item';const text=document.createElement('div');const title=document.createElement('strong');title.textContent=name;const small=document.createElement('small');small.textContent=cat;text.append(title,small);const button=document.createElement('button');button.textContent='View details';button.onclick=()=>{change();$('detail').hidden=false;$('detail').replaceChildren();const title=document.createElement('strong');title.textContent=name;const p=document.createElement('p');p.textContent=description;$('detail').append(title,p)};row.append(text,button);$('results').append(row)}}
+function tick(){$('time').textContent=new Date().toLocaleTimeString();$('timezone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone}
+tick();setInterval(tick,1000);
+$('search').onsubmit=e=>{e.preventDefault();change();render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{category=b.dataset.category;change();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('selected',x===b));render()});
+$('reset').onclick=()=>{category='All';$('query').value='';change();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('selected',x.dataset.category==='All'));render()};
+$('confirm').onclick=()=>{change();$('confirmed').textContent='✓ Scroll and click confirmed!'};
+render();

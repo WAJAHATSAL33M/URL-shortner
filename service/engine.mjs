@@ -8,19 +8,20 @@ async function browser(){
 export async function openBrowser(url,width,height){
  const b=await browser(),context=await b.createBrowserContext();
  try{
-  const page=await context.newPage();const state={context,page,width,height,blocked:false};
+  const page=await context.newPage();const state={context,page,width,height,blocked:false,restricted:false};
   await page.setViewport({width,height,deviceScaleFactor:1});
   await page.setBypassServiceWorker(true);
   await page.setRequestInterception(true);
-  page.on('request',request=>{const permitted=allowedRequest(request.url(),request.isNavigationRequest());if(!permitted&&request.isNavigationRequest())state.blocked=true;void (permitted?request.continue():request.abort('blockedbyclient')).catch(()=>{})});
+  page.on('request',request=>{const permitted=allowedRequest(request.url(),request.isNavigationRequest());if(request.isNavigationRequest()){const target=new URL(request.url());if(['www.google.com','google.com'].includes(target.hostname)&&target.pathname.startsWith('/sorry/'))state.restricted=true;}if(!permitted&&request.isNavigationRequest())state.blocked=true;void (permitted?request.continue():request.abort('blockedbyclient')).catch(()=>{})});
   page.on('popup',popup=>void popup.close().catch(()=>{}));
   page.on('dialog',dialog=>void dialog.dismiss().catch(()=>{}));
-  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+  let response;try{response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000})}catch(error){if(state.restricted)throw Error('Google refused or limited the request with a verification challenge. Use the controlled live test page.');throw error}
+  if(state.restricted)throw Error('Google refused or limited the request with a verification challenge. Use the controlled live test page.');
   if(response&&[403,429,503].includes(response.status()))throw Error('Google refused or limited the request. Please try again later; restrictions are not bypassed.');
   return state;
  }catch(error){await context.close().catch(()=>{});throw error}
 }
-export async function screenshot(s){return Buffer.from(await s.page.screenshot({type:'jpeg',quality:77,captureBeyondViewport:false}))}
+export async function screenshot(s){if(s.restricted)throw Error('Google requested verification; use the controlled live test page.');return Buffer.from(await s.page.screenshot({type:'jpeg',quality:77,captureBeyondViewport:false}))}
 export async function input(s,d){
  const p=s.page;s.blocked=false;
  switch(d.type){
@@ -34,7 +35,8 @@ export async function input(s,d){
  }
  // Allow synchronous click-triggered navigation to be intercepted before reporting.
  if(d.type==='click'||d.type==='key')await new Promise(r=>setTimeout(r,150));
- if(s.blocked)throw Error('This demo supports Google Search only; external navigation is blocked.');
+ if(s.restricted)throw Error('Google requested verification; use the controlled live test page.');
+ if(s.blocked)throw Error('External navigation is blocked.');
 }
 export async function closeBrowser(s){await s.context.close().catch(()=>{})}
 export async function shutdown(){if(browserPromise)await (await browserPromise).close().catch(()=>{})}

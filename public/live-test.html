@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Remote browser test page</title><link rel="stylesheet" href="/live-test.css"><script src="/live-test.js" defer></script></head>
+<body>
+<header><div class="brand"><span>↗</span><strong>Browser test</strong></div><div class="status"><i></i> Live hosted webpage</div></header>
+<main>
+  <div class="heading"><span class="eyebrow">REMOTE BROWSER VALIDATION</span><h1>Real webpage. Real interactions.</h1><p>This page is hosted separately on Vercel. Open it through a ProxyLink short URL to verify genuine browser rendering, typing, clicking and scrolling.</p></div>
+  <section class="checks"><article><small>Page source</small><strong>Hosted HTML</strong><span>Vercel</span></article><article><small>Browser time</small><strong id="time">Loading…</strong><span id="timezone"></span></article><article><small>Interactions</small><strong id="count">0</strong><span>Changes when you interact</span></article></section>
+  <section class="panel"><div class="panel-head"><div><h2>Interactive directory</h2><p>Type a keyword, select a category, or open an item.</p></div><button id="reset" class="secondary">Reset</button></div>
+  <form id="search"><input id="query" placeholder="Search for design, network or browser…" aria-label="Filter directory"><button type="submit">Search</button></form>
+  <div class="tabs"><button class="selected" data-category="All">All</button><button data-category="Browser">Browser</button><button data-category="Network">Network</button><button data-category="Design">Design</button></div>
+  <div id="results" aria-live="polite"></div><div id="detail" class="detail" hidden></div></section>
+  <section class="panel scroll-panel"><h2>Scroll down to confirm</h2><p>Scroll through the page inside the remote viewer and click the button below.</p><div class="strip"><b>1</b><div><strong>Browser renders the destination</strong><small>Actual HTML, CSS and JavaScript run inside Chromium.</small></div></div><div class="strip"><b>2</b><div><strong>Viewer forwards interaction</strong><small>The browser engine processes the click, not a local replica.</small></div></div><div class="strip"><b>3</b><div><strong>Short URL remains visible</strong><small>Check the address bar on the visitor's browser.</small></div></div><button id="confirm">Confirm scroll test</button><p id="confirmed" role="status"></p></section>
+  <footer>Controlled test page · No Google Search requests or CAPTCHA bypass</footer>
+</main></body></html>
