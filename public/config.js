@@ -1,2 +1,3 @@
-// Set to the HTTPS origin of your VPS browser service for a public dashboard.
-window.PROXYLINK_CONFIG = { serviceOrigin: "" };
+// Client presentation mode: no VPS or Google requests are made.
+// Set demoOnly to false when the real browser service is ready.
+window.PROXYLINK_CONFIG = { serviceOrigin: "", demoOnly: true };

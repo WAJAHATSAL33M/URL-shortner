@@ -1,4 +1,4 @@
-import {$,getLocal,saveLocal,api} from './shared.js';
+import {$,EXAMPLE,getLocal,saveLocal,api} from './shared.js';
 const code=location.pathname.match(/^\/s\/([a-zA-Z0-9_-]+)\/?$/)?.[1];
 let session='',running=false,busy=false,frameTimer=0,frameUrl='',local=false,link,seq=0;
 function status(message,live=false){$('viewer-status').textContent=message;$('viewer-status').classList.toggle('live',live)}
@@ -22,4 +22,41 @@ let touchStart=0;$('screen').addEventListener('touchstart',e=>{touchStart=e.touc
 $('screen').addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(['Enter','Backspace','Delete','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Escape','Home','End'].includes(e.key)){e.preventDefault();action('key',{key:e.key})}else if(e.key.length===1){e.preventDefault();action('text',{text:e.key})}});
 $('text-form').onsubmit=e=>{e.preventDefault();const text=$('text-input').value;if(text){action('text',{text});$('text-input').value=''}};$('enter').onclick=()=>action('key',{key:'Enter'});$('scroll-up').onclick=()=>action('scroll',{dy:-500});$('scroll-down').onclick=()=>action('scroll',{dy:500});
 window.addEventListener('pagehide',()=>{if(session)fetch('/api/sessions/'+session,{method:'DELETE',keepalive:true}).catch(()=>{})});
-initialize();
+const demoOnly=window.PROXYLINK_CONFIG?.demoOnly===true;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+let demoGeneration=0,demoCategory='All',sampleQuery='';
+function sampleResults(){
+ const q=sampleQuery.trim()||'your query';
+ $('demo-result-label').textContent='Illustrative '+demoCategory.toLowerCase()+' results for “'+q+'”';
+ $('demo-results').replaceChildren();$('demo-detail').hidden=true;
+ const variants=demoCategory==='Images'?[['Image preview','An example image result would be displayed here by the remote browser.'],['Visual discovery','Another example of content that would be loaded remotely.']]:demoCategory==='Web'?[['Overview','An illustrative web result related to this search query.'],['Reference and information','A second sample result demonstrates remote page interaction.']]:[['Overview','A sample result representing a possible overview of this search topic.'],['Discover more','Illustrates how a search result could be displayed and opened inside a remote session.'],['Related information','An additional example result for demonstrating scrolling and navigation.']];
+ for(const [title,desc] of variants){const item=document.createElement('article');item.className='sample-result';const label=document.createElement('small');label.textContent='Example source · sample content';const btn=document.createElement('button');btn.type='button';btn.textContent=q+' — '+title;btn.onclick=()=>{const d=$('demo-detail');d.replaceChildren();const h=document.createElement('strong');h.textContent=btn.textContent;const p=document.createElement('p');p.textContent='This is an illustrative result interaction. In live mode, Chromium would process the click according to the configured navigation policy. The short URL remains unchanged.';d.append(h,p);d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'nearest'});};const p=document.createElement('p');p.textContent=desc;item.append(label,btn,p);$('demo-results').append(item)}
+}
+async function showDemo(){
+ const generation=++demoGeneration;
+ $('viewer-info').hidden=true;$('demo-page').hidden=true;$('demo-progress').hidden=false;$('screen-wrap').hidden=true;
+ $('session-note').textContent='Presentation only · No external network request';
+ $('viewer-status').textContent='Simulating';$('viewer-status').classList.remove('live');controls(false);
+ const steps=[...$('progress-steps').children];for(const [i,step] of steps.entries()){step.className='';step.firstElementChild.textContent=i+1}
+ $('progress-fill').style.width='0%';
+ for(let i=0;i<steps.length;i++){if(generation!==demoGeneration)return;const step=steps[i];step.classList.add('current');$('progress-fill').style.width=((i+.5)/steps.length*100)+'%';await pause(650);if(generation!==demoGeneration)return;step.classList.remove('current');step.classList.add('done');step.firstElementChild.textContent='✓';$('progress-fill').style.width=((i+1)/steps.length*100)+'%'}
+ await pause(250);if(generation!==demoGeneration)return;
+ $('demo-progress').hidden=true;$('demo-page').hidden=false;$('viewer-status').textContent='Interactive demo';$('viewer-status').classList.remove('live');
+ $('demo-short').textContent=location.origin+location.pathname;$('demo-original').textContent=link.url;$('demo-original').title=link.url;
+ sampleQuery=new URL(link.url).searchParams.get('q')||'example';$('demo-query').value=sampleQuery;demoCategory='All';document.querySelectorAll('.sample-tabs button').forEach(b=>b.classList.toggle('selected',b.dataset.category==='All'));sampleResults();
+ $('reload').disabled=false;$('end').disabled=false;$('back').disabled=false;
+}
+function initializeDemo(){
+ if(!code){status('Invalid link');info('Invalid short link','Open a link generated by the dashboard.');return}
+ const saved=getLocal().find(r=>r.code===code);
+ link=saved|| (code==='demo'?{url:EXAMPLE,active:true}:null);
+ if(!link){status('Demo link unavailable');info('This demo link is local','Generated links are stored only in the browser that created them. Return to the dashboard to create a link or open the universal example viewer.');const a=document.createElement('a');a.href='/s/demo';a.className='button primary';a.textContent='Open example viewer';document.querySelector('.viewer-actions').prepend(a);return}
+ if(!link.active){status('Disabled');info('Link disabled','The link owner has disabled this link.');return}
+ if(saved)saveLocal(getLocal().map(r=>r.code===code?{...r,opens:(r.opens||0)+1}:r));
+ $('destination').textContent=link.url;$('destination').title=link.url;$('viewer-url').textContent=link.url;
+ $('replay').onclick=showDemo;$('reload').onclick=showDemo;$('back').onclick=()=>{sampleQuery=new URL(link.url).searchParams.get('q')||'example';$('demo-query').value=sampleQuery;sampleResults()};$('end').onclick=()=>{demoGeneration++;$('demo-progress').hidden=true;$('demo-page').hidden=true;controls(false);status('Demo ended');info('Demo session ended','No real browser session was opened.',true);$('start').textContent='Replay demo →';$('start').onclick=showDemo};
+ $('demo-search').onsubmit=e=>{e.preventDefault();sampleQuery=$('demo-query').value;sampleResults()};
+ document.querySelectorAll('.sample-tabs button').forEach(b=>b.onclick=()=>{demoCategory=b.dataset.category;document.querySelectorAll('.sample-tabs button').forEach(x=>x.classList.toggle('selected',x===b));sampleResults()});
+ showDemo();
+}
+if(demoOnly)initializeDemo();else initialize();

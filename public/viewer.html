@@ -1,7 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProxyLink — Remote viewer</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/viewer.css"><script type="module" src="/viewer.js"></script></head><body class="viewer">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProxyLink — Remote viewer</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/viewer.css"><script src="/config.js" defer></script><script type="module" src="/viewer.js"></script></head><body class="viewer">
 <header class="viewer-bar"><a class="viewer-brand" href="/"><span class="brandmark">↗</span>proxylink.</a><div class="viewer-address"><span>▣</span><span id="destination">Remote browser</span></div><span id="viewer-status" class="pill">Connecting</span></header>
 <div class="viewer-toolbar"><button id="back" class="button secondary compact" disabled>← Back</button><button id="reload" class="button secondary compact" disabled>↻ Reload</button><button id="end" class="button secondary compact" disabled>End session</button><span class="toolbar-spacer"></span><span id="session-note">Independent remote viewer · Do not enter credentials</span></div>
 <main class="viewer-main">
+<section id="demo-progress" class="demo-progress" hidden>
+<div class="demo-eyebrow">SIMULATED CONNECTION</div><h1>Opening your short link<span>.</span></h1><p>Follow the request as it travels through the proposed architecture.</p>
+<div class="progress-track"><div id="progress-fill"></div></div>
+<div id="progress-steps" class="progress-steps">
+<div><span>1</span><strong>Resolve short URL</strong><small>Retrieve the original search URL</small></div>
+<div><span>2</span><strong>Route through VPS</strong><small>Nginx forwards the request</small></div>
+<div><span>3</span><strong>Launch Chromium</strong><small>Server-side browser loads the destination</small></div>
+<div><span>4</span><strong>Stream remote page</strong><small>Keep the short address visible</small></div></div>
+<p class="demo-disclaimer">All steps are illustrative. No external requests are made.</p>
+</section>
+<section id="demo-page" class="demo-page" hidden>
+  <div class="demo-view-head"><div class="demo-live-label"><span></span> Simulated browser session</div><div class="demo-view-actions"><button class="button secondary compact" id="replay">↻ Replay connection</button><a class="button secondary compact" href="/">New link ↗</a></div></div>
+  <div class="demo-summary"><div><span>YOUR ADDRESS BAR</span><strong id="demo-short"></strong></div><div><span>ORIGINAL DESTINATION</span><strong id="demo-original"></strong></div><div><span>PROPOSED REQUEST SOURCE</span><strong>VPS public IP <small>· not connected</small></strong></div></div>
+  <div class="demo-browser">
+   <div class="demo-browser-bar"><i></i><i></i><i></i><span>Illustrative remote page</span><small>Not Google results</small></div>
+   <div class="demo-browser-content"><div class="sample-header"><div class="sample-mark">⌕</div><div><h2>Search page preview</h2><p>Example content to demonstrate the visitor experience.</p></div></div>
+   <form id="demo-search" class="demo-search"><input id="demo-query" aria-label="Illustrative search query" placeholder="Search query" required maxlength="200"><button class="button primary" type="submit">Search</button></form>
+   <div class="sample-tabs" role="group" aria-label="Sample categories"><button data-category="All" class="selected">All</button><button data-category="Web">Web</button><button data-category="Images">Images</button></div>
+   <p id="demo-result-label" class="demo-result-label"></p><div id="demo-results"></div><div id="demo-detail" class="demo-detail" hidden></div>
+   </div>
+  </div>
+  <div class="demo-footer"><span>ⓘ</span> This viewer shows illustrative content only. Live Google results and VPS IP routing will be available after connecting the browser service.</div>
+</section>
 <section id="viewer-info" class="viewer-info"><span class="viewer-icon">▣</span><h1 id="viewer-title">Connecting to browser…</h1><p id="viewer-message">Loading your short link.</p><p id="viewer-url" class="viewer-url"></p><div class="viewer-actions"><button id="start" class="button primary" hidden>Start remote session →</button><a class="button secondary" href="/">Open dashboard</a></div></section>
 <div id="screen-wrap" class="screen-wrap" hidden><img id="screen" alt="Live output of the remote Chromium browser" tabindex="0" draggable="false"><div class="input-bar"><form id="text-form"><input id="text-input" placeholder="Type into the focused search field…" maxlength="300" aria-label="Text to send to remote browser"><button class="button primary compact" type="submit">Type</button><button class="button secondary compact" id="enter" type="button">Enter</button></form><button class="button secondary compact" id="scroll-up">↑</button><button class="button secondary compact" id="scroll-down">↓</button></div></div>
 </main><div id="toast" class="toast" role="status" hidden></div></body></html>

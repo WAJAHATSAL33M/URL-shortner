@@ -81,3 +81,7 @@ Tests cover original URL preservation, destination/origin restrictions, admin au
 - `tests/`: policy and API tests
 - `deploy/`: Docker and Nginx configuration
 - `vercel.json`: Vercel static deployment configuration
+
+## Client presentation mode
+
+The Vercel demo defaults to `demoOnly: true` in `public/config.js`. It displays a simulated four-stage connection and an intentionally distinct, clearly labeled sample search page. The preview can accept search text, switch sample categories, and demonstrate result interactions without contacting Google or running a remote browser. Use `/s/demo` for a universal example; newly generated demo codes are local to the browser where they were created. When the VPS is ready, set `demoOnly: false` and follow the live service setup above.

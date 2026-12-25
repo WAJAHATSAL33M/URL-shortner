@@ -11,15 +11,15 @@
 <aside class="sidebar">
   <a class="brand" href="/"><span class="brandmark">↗</span><span>proxy<span class="brandaccent">link.</span><small>REMOTE BROWSER</small></span></a>
   <div class="nav-label">WORKSPACE</div>
-  <nav aria-label="Main navigation"><button class="nav active" data-tab="links"><span>◈</span> Overview</button><button class="nav" data-tab="settings"><span>⚙</span> Connection settings</button></nav>
-  <div class="sidebar-bottom"><div class="connection"><span class="dot" id="side-dot"></span><div><strong id="side-status">Preview mode</strong><small id="side-detail">No browser server connected</small></div></div><p>ProxyLink v0.1</p></div>
+  <nav aria-label="Main navigation"><button class="nav active" data-tab="links"><span>◈</span> Overview</button><button class="nav" id="settings-nav" data-tab="settings"><span>⚙</span> Connection settings</button></nav>
+  <div class="sidebar-bottom"><div class="connection"><span class="dot" id="side-dot"></span><div><strong id="side-status">Feature demo</strong><small id="side-detail">No VPS required</small></div></div><p>ProxyLink v0.1</p></div>
 </aside>
 <main>
-<header class="topbar"><div><span class="breadcrumb">Workspace /</span> <strong id="crumb">Overview</strong></div><span class="pill" id="mode-badge">◉ Preview mode</span></header>
+<header class="topbar"><div><span class="breadcrumb">Workspace /</span> <strong id="crumb">Overview</strong></div><span class="pill" id="mode-badge">◉ Interactive demo</span></header>
 <div class="content">
 <section id="links-panel">
-<div class="page-heading"><div><h1>Link workspace<span>.</span></h1><p>Create short links to genuine, remotely rendered search pages.</p></div><button type="button" id="settings-shortcut" class="button secondary">⚙ Connect browser</button></div>
-<div class="metrics">
+<div class="page-heading"><div><h1>Link workspace<span>.</span></h1><p>Experience the complete short-link and remote viewer workflow.</p></div><a id="demo-shortcut" class="button secondary" href="/s/demo" target="_blank" rel="noopener">Open example viewer ↗</a><button type="button" id="settings-shortcut" class="button secondary" hidden>⚙ Connect browser</button></div>
+<div id="demo-banner" class="demo-banner"><span class="demo-banner-icon">▶</span><div><strong>Presentation mode</strong><p>Generate a short link, open it, and experience an illustrative remote browser. No Google requests or VPS connection are made.</p></div></div><div class="metrics">
 <article class="metric"><span class="metric-icon">↗</span><div><small>Total links</small><strong id="total">0</strong></div></article>
 <article class="metric"><span class="metric-icon green">●</span><div><small>Active links</small><strong id="active">0</strong></div></article>
 <article class="metric"><span class="metric-icon violet">◉</span><div><small>Link opens</small><strong id="opens">0</strong></div></article>
@@ -32,11 +32,11 @@
 <textarea id="url" required maxlength="8192" rows="4" placeholder="https://www.google.com/search?q=…"></textarea>
 <button class="example" id="example" type="button">Use example search</button>
 <label for="origin">Link domain</label><select id="origin"></select>
-<div class="engine"><span class="engine-icon">▣</span><div><strong>Remote Chromium</strong><small id="engine-detail">Connect your VPS to enable live rendering.</small></div><span class="tag" id="engine-tag">PREVIEW</span></div>
+<div class="engine"><span class="engine-icon">▣</span><div><strong>Remote Chromium</strong><small id="engine-detail">Simulated browser connection for this presentation.</small></div><span class="tag" id="engine-tag">DEMO</span></div>
 <button type="submit" class="button primary wide" id="generate">Generate short link <span>→</span></button>
 <p class="form-message" id="create-message" role="status"></p>
 </form>
-<div id="result" class="result" hidden><label>Short link created</label><div class="result-row"><a id="result-link" target="_blank" rel="noopener"></a><button class="button secondary compact" id="copy-result">Copy</button></div><p id="result-note"></p></div>
+<div id="result" class="result" hidden><label>Short link created</label><div class="result-row"><a id="result-link" target="_blank" rel="noopener"></a><button class="button secondary compact" id="copy-result">Copy</button></div><p id="result-note"></p><a class="button primary wide result-open" id="result-open" target="_blank" rel="noopener">Open short link <span>↗</span></a></div>
 </section>
 <section class="panel flow-panel">
 <div class="panel-heading"><div><h2>How it works</h2><p>Original page. Persistent short URL.</p></div></div>
@@ -46,7 +46,7 @@
 <div class="step"><span class="step-icon">▣</span><div><strong>Chromium on VPS</strong><small>Google request originates on your server</small></div></div><div class="connector"></div>
 <div class="step"><span class="step-icon last">✓</span><div><strong>Remote viewer</strong><small>Rendered pixels, not a redirect</small></div></div>
 </div>
-<div class="flow-note"><span>ⓘ</span><p>Preview links are stored in this browser. Connect your VPS to create shareable links and render real pages.</p></div>
+<div class="flow-note"><span>ⓘ</span><p>The demo illustrates each server-side step. Live Google rendering will be enabled when the VPS is connected.</p></div>
 </section>
 </div>
 <section class="panel table-panel"><div class="panel-heading table-heading"><div><h2>Your links</h2><p>Manage and open all generated short links.</p></div><input id="filter" type="search" placeholder="Search links…" aria-label="Search links"></div>
@@ -61,7 +61,7 @@
 </section>
 <section class="panel settings-card"><h2>Deployment</h2><div class="deploy-row"><span>01</span><div><strong>Frontend / Vercel</strong><p>Deploy the repository as a static site from the public output directory.</p></div></div><div class="deploy-row"><span>02</span><div><strong>Browser service / VPS</strong><p>Run the Docker container and configure HTTPS through Nginx.</p></div></div><div class="deploy-row"><span>03</span><div><strong>Connect your service</strong><p>Enter the service origin and administrator token above. Links use the server's configured public domain.</p></div></div><a href="https://github.com/WAJAHATSAL33M/URL-shortner" target="_blank" rel="noopener">Read repository instructions ↗</a></section>
 </section>
-<footer>ProxyLink <span>·</span> Independent remote browser service</footer>
+<footer>ProxyLink <span>·</span> Interactive product demonstration</footer>
 </div></main></div>
 <div id="toast" class="toast" role="status" hidden></div>
 </body></html>

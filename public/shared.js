@@ -1,6 +1,6 @@
 export const LOCAL_KEY='proxylink-preview-v1';
 export const SETTINGS_KEY='proxylink-connection-v1';
-export const EXAMPLE='https://www.google.com/search?q=apkgames&client=ms-android-transsion&sourceid=chrome-mobile&ie=UTF-8';
+export const EXAMPLE='https://www.google.com/search?q=apkgames&oq=ap&gs_lcrp=EgZjaHJvbWUqBggDEEUYOzIGCAAQRRg8MgYIARBFGDwyBggCEEUYPDIGCAMQRRg7MgYIBBBFGDkyBggFEEUYOzIGCAYQRRg7MgYIBxBFGDwyCggIEAAYsQMYgAQyEAgJEC4YxwEYsQMY0QMYgAQyBwgKEAAYgAQyCggLEAAYsQMYgAQyCggMEAAYsQMYgAQyEAgNEAAYgwEYsQMYgAQYigUyBwgOEAAYgATSAQgyMjA4ajBqNKgCAbACAQ&client=ms-android-transsion&sourceid=chrome-mobile&source=chrome.ob&ie=UTF-8';
 export const $=id=>document.getElementById(id);
 export function validateSearch(raw){
  if(typeof raw!=='string'||raw.length>8192)throw Error('Enter a Google Search URL under 8192 characters.');
