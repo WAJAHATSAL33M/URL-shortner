@@ -1,0 +1,9 @@
+{
+  "name": "proxylink",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"start":"node service/server.mjs","test":"node --test tests/*.test.mjs","preview":"node service/server.mjs --preview","build":"node --check public/dashboard.js && node --check public/viewer.js"},
+  "engines":{"node":">=22"},
+  "dependencies":{"puppeteer-core":"26.3.0"}
+}

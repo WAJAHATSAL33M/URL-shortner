@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {searchUrl,allowedRequest,safeOrigin} from '../service/policy.mjs';
+test('preserves original full search URL',()=>{const u='https://www.google.com/search?q=apkgames&oq=ap&gs_lcrp=abc&source=chrome.ob';assert.equal(searchUrl(u),u)});
+test('rejects unexpected protocol, host, credentials, ports and internal paths',()=>{for(const u of ['http://www.google.com/search?q=x','https://www.google.com.evil.test/search?q=x','https://127.0.0.1/search?q=x','https://www.google.com:444/search?q=x','https://u:p@www.google.com/search?q=x','https://www.google.com/url?q=x','https://www.google.com/search?q='])assert.throws(()=>searchUrl(u))});
+test('restricts browser navigation to Google Search',()=>{assert.equal(allowedRequest('https://www.google.com/search?q=x',true),true);assert.equal(allowedRequest('https://accounts.google.com/',true),false);assert.equal(allowedRequest('https://example.org',true),false);assert.equal(allowedRequest('https://ssl.gstatic.com/a.png'),true);assert.equal(allowedRequest('https://169.254.169.254/latest/meta-data'),false)});
+test('requires explicit public HTTPS origin',()=>{assert.equal(safeOrigin('https://go.example.com'),'https://go.example.com');assert.equal(safeOrigin('http://localhost:3000'),'http://localhost:3000');assert.throws(()=>safeOrigin('http://go.example.com'));assert.throws(()=>safeOrigin('https://go.example.com/path'))});
