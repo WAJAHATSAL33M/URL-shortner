@@ -20,6 +20,17 @@ test('live API creates, retrieves, disables, deletes and persists links; admin a
  assert.match(await (await req('/s/'+link.code,'GET',undefined,false)).text(),/Remote viewer/);
  assert.equal((await req('/api/links','POST',{url:'https://example.com',origin:base})).status,400);
  assert.equal((await req('/api/links','POST',{url:original,origin:'https://other.example.com'})).status,400);
+ const hostPath='/api/host/'+link.code;
+ assert.equal((await req(hostPath,'POST',undefined,false)).status,401);
+ assert.equal((await req(hostPath,'POST')).status,200);
+ assert.equal((await req(hostPath+'/frame','GET',undefined,false)).status,404);
+ const frame=Buffer.from([255,216,255,217]);
+ assert.equal((await fetch(base+hostPath+'/frame',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:frame})).status,401);
+ assert.equal((await fetch(base+hostPath+'/frame',{method:'POST',headers:{'Content-Type':'image/jpeg','Authorization':'Bearer '+token},body:frame})).status,200);
+ assert.equal((await (await req('/api/public/links/'+link.code,'GET',undefined,false)).json()).link.hostActive,true);
+ const published=await req(hostPath+'/frame','GET',undefined,false);assert.equal(published.headers.get('content-type'),'image/jpeg');assert.deepEqual(Buffer.from(await published.arrayBuffer()),frame);
+ assert.equal((await req(hostPath,'DELETE')).status,200);
+ assert.equal((await req(hostPath+'/frame','GET',undefined,false)).status,404);
  const cors=await fetch(base+'/api/health',{headers:{Origin:'https://dashboard.example.com'}});assert.equal(cors.headers.get('access-control-allow-origin'),'https://dashboard.example.com');
  const badCors=await fetch(base+'/api/health',{headers:{Origin:'https://untrusted.example.com'}});assert.equal(badCors.status,403);
  await close(child);child=await start();

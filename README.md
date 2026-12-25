@@ -89,3 +89,7 @@ The Vercel demo defaults to `demoOnly: true` in `public/config.js`. It displays 
 ### Actual remote-browser test independent of Google
 
 Use `https://url-shortner-eight-kappa.vercel.app/live-test.html` from the live dashboard. It is an explicitly allowlisted, controlled Vercel page with live JavaScript interactions. The local Puppeteer service renders this real hosted page and forwards interactions; Google's verification protections are not bypassed. The test page is not Google Search and must not be presented as such.
+
+### Host-controlled Google tab presentation (localhost only)
+
+When headless access is challenged, an operator can manually open the original Google Search URL in normal Chrome and explicitly share that public tab with ProxyLink. Generate a Google link in live mode, choose **Share tab** beside the link, then open the original destination and return to the host page. Click **Share Google tab** and select the specific public Chrome tab, not a window or desktop. Open the shortened viewer and choose **Watch host tab**. The host operates the page; viewers receive live JPEG pixels and cannot send input to it. This is not unattended headless rendering or a method for bypassing Google access controls. The browser cannot independently verify which URL was selected by the host. Share only the intended public page, never credentials, private tabs or sensitive content. Frames are in RAM, expire after sharing stops or inactivity, and are visible to anyone who can access the short link. Do not expose this local presentation feature publicly.

@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProxyLink — Share a host tab</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/host.css"><script type="module" src="/host.js"></script></head><body>
+<header class="host-header"><a class="brand" href="/"><span class="brandmark">↗</span><span>proxy<span class="brandaccent">link.</span></span></a><span>Host-controlled presentation</span></header>
+<main class="host-main">
+<section class="panel"><h1>Share a Google Search tab<span>.</span></h1><p class="intro">Open the real Google Search URL in a normal Chrome tab. Select only that public tab in Chrome's sharing dialog. Your short link will display the pixels of the selected tab; the host operates the page.</p>
+<div id="link-info" class="host-info" hidden><label>Original destination</label><a id="original" target="_blank" rel="noopener"></a><label>Short URL</label><a id="short" target="_blank" rel="noopener"></a></div>
+<form id="host-form"><label for="code">Short link code or localhost URL</label><input id="code" required placeholder="Paste your localhost short link"><label for="admin">Administrator token</label><input id="admin" type="password" required autocomplete="off" placeholder="Use your local admin token"><div class="host-actions"><button id="share" class="button primary" type="submit">Share Google tab</button><button id="stop" class="button secondary" type="button" disabled>Stop sharing</button></div></form>
+<p id="status" class="host-status" role="status">Choose a public Search tab only. Never share passwords, account pages, private tabs, windows, or your desktop.</p>
+</section>
+<section class="panel" id="preview-panel" hidden><div class="panel-heading"><div><h2>Host preview</h2><p>This is the exact tab being streamed.</p></div><span class="status">Sharing</span></div><video id="video" autoplay muted playsinline></video><a id="watch" class="button primary wide" target="_blank" rel="noopener">Open shortened viewer ↗</a></section>
+</main></body></html>
