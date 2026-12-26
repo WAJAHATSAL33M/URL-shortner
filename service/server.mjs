@@ -3,7 +3,7 @@ import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
-import {searchUrl,safeOrigin} from './policy.mjs';
+import {searchUrl,safeOrigin,SEARCH_HOSTS} from './policy.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const preview=process.argv.includes('--preview')||!process.env.ADMIN_TOKEN;
 const token=process.env.ADMIN_TOKEN||'';
@@ -50,7 +50,9 @@ const server=http.createServer(async(req,res)=>{
   if(p==='/api/links'||p.startsWith('/api/links/')){
    if(!auth(req))return fail(res,401,'Administrator token is incorrect or missing.');
    if(p==='/api/links'&&method==='GET')return json(res,200,{links});
-   if(p==='/api/links'&&method==='POST'){if(links.length>=1000)return fail(res,409,'Link capacity reached.');const d=await body(req),url=searchUrl(d.url);if(!originList.includes(d.origin))return fail(res,400,'Domain not configured.');const code=randomBytes(8).toString('hex');const link={code,url,shortUrl:d.origin+'/s/'+code,active:true,opens:0,createdAt:new Date().toISOString()};links.unshift(link);await save();return json(res,201,{link})}
+   if(p==='/api/links'&&method==='POST'){if(links.length>=1000)return fail(res,409,'Link capacity reached.');const d=await body(req),url=searchUrl(d.url);if(!originList.includes(d.origin))return fail(res,400,'Domain not configured.');const direct=d.mode==='direct';
+   if(direct&&!SEARCH_HOSTS.has(new URL(url).hostname))return fail(res,400,'Direct links require a Google Search URL.');
+   const code=randomBytes(8).toString('hex');const link={code,url,mode:direct?'direct':'viewer',shortUrl:d.origin+(direct?'/g/':'/s/')+code,active:true,opens:0,createdAt:new Date().toISOString()};links.unshift(link);await save();return json(res,201,{link})}
    const code=p.split('/').at(-1),link=getLink(code);if(!link)return fail(res,404,'Link not found.');
    if(method==='PATCH'){const d=await body(req);if(typeof d.active!=='boolean')return fail(res,400,'Invalid update.');link.active=d.active;await save();if(!link.active)hostShares.delete(code);if(!link.active)for(const [id,s] of sessions)if(s.code===code)void end(id);return json(res,200,{link})}
    if(method==='DELETE'){links=links.filter(x=>x.code!==code);hostShares.delete(code);await save();for(const [id,s] of sessions)if(s.code===code)void end(id);return json(res,200,{ok:true})}
@@ -100,6 +102,16 @@ const server=http.createServer(async(req,res)=>{
   return fail(res,404,'Endpoint not found.');
  }
  if(method!=='GET'&&method!=='HEAD')return fail(res,405,'Method not allowed.');
+ const directMatch=p.match(/^\/g\/([a-f0-9]{16})\/?$/);
+ if(directMatch){
+  const link=getLink(directMatch[1]);
+  if(!link?.active||link.mode!=='direct')return fail(res,404,'Link unavailable.');
+  const target=new URL(searchUrl(link.url));
+  if(!SEARCH_HOSTS.has(target.hostname))return fail(res,400,'Invalid destination.');
+  if(method==='GET'){link.opens++;await save()}
+  res.writeHead(302,{'Location':target.href,'Cache-Control':'no-store'});
+  return res.end();
+ }
  const filename=assets[p]||(/^\/s\/[a-zA-Z0-9_-]+\/?$/.test(p)?'viewer.html':null);if(!filename)return fail(res,404,'Not found.');
  const file=await readFile(path.join(ROOT,'public',filename));res.writeHead(200,{'Content-Type':mime[path.extname(filename)],'Cache-Control':'no-cache'});res.end(method==='HEAD'?undefined:file);
  }catch(e){if(!res.headersSent)fail(res,400,e.message||'Request failed.');else res.end()}

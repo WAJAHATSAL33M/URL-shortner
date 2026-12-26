@@ -20,6 +20,16 @@ test('live API creates, retrieves, disables, deletes and persists links; admin a
  assert.match(await (await req('/s/'+link.code,'GET',undefined,false)).text(),/Remote viewer/);
  assert.equal((await req('/api/links','POST',{url:'https://example.com',origin:base})).status,400);
  assert.equal((await req('/api/links','POST',{url:original,origin:'https://other.example.com'})).status,400);
+ const direct=await (await req('/api/links','POST',{url:original,origin:base,mode:'direct'})).json();
+ const jump=direct.link.shortUrl;
+ const redirect=await fetch(jump+'?url=https://example.org',{redirect:'manual'});
+ assert.equal(redirect.status,302);
+ assert.equal(redirect.headers.get('location'),original);
+ assert.equal(redirect.headers.get('cache-control'),'no-store');
+ assert.equal((await fetch(base+'/g/'+link.code,{redirect:'manual'})).status,404);
+ assert.equal((await req('/api/links','POST',{url:'https://www.google.com/url?q=test',origin:base,mode:'direct'})).status,400);
+ await req('/api/links/'+direct.link.code,'PATCH',{active:false});
+ assert.equal((await fetch(jump,{redirect:'manual'})).status,404);
  const hostPath='/api/host/'+link.code;
  assert.equal((await req(hostPath,'POST',undefined,false)).status,401);
  assert.equal((await req(hostPath,'POST')).status,200);

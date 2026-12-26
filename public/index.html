@@ -32,6 +32,10 @@
 <textarea id="url" required maxlength="8192" rows="4" placeholder="https://www.google.com/search?q=…"></textarea>
 <button class="example" id="example" type="button">Use example search</button><button class="example" id="live-example" type="button" style="margin-left:16px">Use live test page</button>
 <label for="origin">Link domain</label><select id="origin"></select>
+<div id="link-options" hidden>
+<label for="link-mode">How should this link open?</label>
+<select id="link-mode"><option value="direct">Open directly in Google</option><option value="viewer">Remote Chromium viewer</option></select>
+</div>
 <div class="engine"><span class="engine-icon">▣</span><div><strong>Remote Chromium</strong><small id="engine-detail">Simulated browser connection for this presentation.</small></div><span class="tag" id="engine-tag">DEMO</span></div>
 <button type="submit" class="button primary wide" id="generate">Generate short link <span>→</span></button>
 <p class="form-message" id="create-message" role="status"></p>
