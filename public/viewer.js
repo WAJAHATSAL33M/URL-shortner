@@ -11,6 +11,11 @@ async function initialize(){if(!code){status('Invalid link');info('Invalid short
  $('destination').textContent=link.url;$('viewer-url').textContent=link.url;
  if(!link.active){status('Disabled');info('Link disabled','The link owner has disabled this link.');return}
  if(local){saveLocal(getLocal().map(r=>r.code===code?{...r,opens:(r.opens||0)+1}:r));status('Preview only');info('Short link preview','Your short link is working in this browser. No Google page has been loaded. Connect the VPS browser service to render genuine search results.');return}
+ if(window.PROXYLINK_CONFIG?.autoStart && !link.hostActive){
+  info('Opening remote page…','Starting Chrome on your local server.');
+  await start();
+  return;
+ }
  $('host-watch').hidden=false;if(link.hostActive){status('Host sharing');info('Google tab ready','The host has shared a normal Chrome tab. Watch the real page through this short link. The host controls the page.');return}
  status('Ready');info('Open remote search','The original search page will load on the browser service, not on your device. The short URL stays in your address bar.',true)}
 async function start(){if(running)return;manual=false;document.querySelector('.input-bar').hidden=false;$('start').disabled=true;status('Connecting');try{const w=Math.max(360,Math.min(1440,Math.round(window.innerWidth-24)));const h=Math.max(460,Math.min(960,Math.round(window.innerHeight-140)));const data=await api('','/api/sessions',{method:'POST',data:{code,width:w,height:h},signal:AbortSignal.timeout(50000)});session=data.id;running=true;status('Live browser',true);$('viewer-info').hidden=true;$('screen-wrap').hidden=false;controls(true);await frame()}catch(e){status('Unavailable');info('Remote browser unavailable',e.message,true)}finally{$('start').disabled=false}}

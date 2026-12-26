@@ -1,4 +1,5 @@
 import {$,EXAMPLE,LIVE_TEST,SETTINGS_KEY,getLocal,saveLocal,randomCode,validateSearch,trustedOrigin,api,copyText} from './shared.js';
+if(window.PROXYLINK_CONFIG?.autoStart)$('link-mode').value='viewer';
 const demoOnly=window.PROXYLINK_CONFIG?.demoOnly===true;
 let base='',token='',live=false,rows=[],domains=[location.origin],currentResult='',toastTimer;
 let remembered;try{remembered=JSON.parse(sessionStorage.getItem(SETTINGS_KEY)||'null')}catch{}
